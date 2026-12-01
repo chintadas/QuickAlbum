@@ -25,7 +25,7 @@ public final class OrganizerViewModel {
 
     public private(set) var authorizationStatus: PhotoAuthorizationStatus
     public private(set) var isLoading: Bool = false
-    public var membershipFilter: MembershipFilter = .noAlbum {
+    public var membershipFilter: MembershipFilter = .all {
         didSet {
             guard membershipFilter != oldValue else { return }
             rebuildVisibleGrid()

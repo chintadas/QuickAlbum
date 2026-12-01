@@ -218,16 +218,12 @@ final class OrganizerViewModelTests: XCTestCase {
 
         await vm.loadLibrary()
 
-        // Default: No Album with allUserAlbums -> p1 & p2 unassigned
-        XCTAssertEqual(vm.membershipFilter, .noAlbum)
+        // Default: All with allUserAlbums -> all 4 photos visible, 2 unassigned
+        XCTAssertEqual(vm.membershipFilter, .all)
         XCTAssertEqual(vm.unassignedPhotoCount, 2)
-        XCTAssertEqual(vm.flatVisiblePhotoIDs, ["p1", "p2"])
-
-        // Switch to All
-        vm.membershipFilter = .all
         XCTAssertEqual(vm.flatVisiblePhotoIDs, ["p4", "p3", "p1", "p2"])
 
-        // Filter back to No Album
+        // Filter to No Album -> p1 & p2 unassigned
         vm.membershipFilter = .noAlbum
         XCTAssertEqual(vm.flatVisiblePhotoIDs, ["p1", "p2"])
 
@@ -271,7 +267,8 @@ final class OrganizerViewModelTests: XCTestCase {
         )
 
         await vm.loadLibrary()
-        XCTAssertEqual(vm.membershipFilter, .noAlbum)
+        XCTAssertEqual(vm.membershipFilter, .all)
+        vm.membershipFilter = .noAlbum
         XCTAssertEqual(vm.flatVisiblePhotoIDs, ["p1", "p2"])
 
         vm.toggleSelection("p1")
@@ -426,7 +423,8 @@ final class OrganizerViewModelTests: XCTestCase {
 
         XCTAssertEqual(vm.dataVersion, 1)
         XCTAssertEqual(vm.unassignedPhotoCount, 2)
-        XCTAssertEqual(vm.flatVisiblePhotoIDs, ["p1", "p2"])
+        XCTAssertEqual(vm.flatVisiblePhotoIDs, ["p4", "p3", "p1", "p2"])
+        XCTAssertEqual(vm.visiblePhotoItemsByID["p1"]?.countedAlbumCount, 0)
 
         // Reordered albums array with identical contents should be treated as equivalent and skipped
         let equivalent = PhotoLibrarySnapshot(
@@ -458,7 +456,8 @@ final class OrganizerViewModelTests: XCTestCase {
 
         XCTAssertEqual(vm.dataVersion, 2)
         XCTAssertEqual(vm.unassignedPhotoCount, 1)
-        XCTAssertEqual(vm.flatVisiblePhotoIDs, ["p2"])
+        XCTAssertEqual(vm.flatVisiblePhotoIDs, ["p4", "p3", "p1", "p2"])
+        XCTAssertEqual(vm.visiblePhotoItemsByID["p1"]?.countedAlbumCount, 1)
     }
 
     func testLimitToPastTwoMonthsDefaultAndFetchLevelReload() async {
@@ -507,6 +506,9 @@ final class OrganizerViewModelTests: XCTestCase {
         XCTAssertEqual(reloadCutoffsAfterDisable, [nil])
         XCTAssertFalse(prefs.limitToPastTwoMonths)
         XCTAssertEqual(vm.unassignedPhotoCount, 3)
+        XCTAssertEqual(vm.flatVisiblePhotoIDs, ["recent", "boundary", "old", "undated"])
+
+        vm.membershipFilter = .noAlbum
         XCTAssertEqual(vm.flatVisiblePhotoIDs, ["recent", "boundary", "undated"])
 
         vm.membershipFilter = .all
